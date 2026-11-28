@@ -148,6 +148,46 @@ export const Paused: Story = {
   },
 };
 
+const controller = {
+  bindings: [
+    { action: 'fire', label: 'Fire', button: 'R2' },
+    { action: 'next', label: 'Next weapon', button: 'R1' },
+    { action: 'previous', label: 'Previous weapon', button: 'L1' },
+    { action: 'dash', label: 'Dash', button: 'L2' },
+    { action: 'pause', label: 'Pause', button: 'Start' },
+    { action: 'bag', label: 'Open the bag', button: 'Select' },
+  ],
+  listening: null,
+  onRebind: fn(),
+  onCancel: fn(),
+  onReset: fn(),
+};
+
+export const PausedWithController: Story = {
+  args: { paused: true, controller },
+  play: async ({ args, canvas, userEvent }) => {
+    const settings = canvas.getByRole('region', { name: 'Controller' });
+    await expect(settings).toHaveTextContent('Next weaponR1');
+    await userEvent.click(canvas.getByRole('button', { name: 'Change Fire' }));
+    await expect(args.controller?.onRebind).toHaveBeenCalledWith('fire');
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Reset controller buttons' }),
+    );
+    await expect(args.controller?.onReset).toHaveBeenCalled();
+  },
+};
+
+export const RebindingAButton: Story = {
+  args: { paused: true, controller: { ...controller, listening: 'dash' } },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getByText('Press a button…')).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Cancel changing Dash' }),
+    );
+    await expect(args.controller?.onCancel).toHaveBeenCalled();
+  },
+};
+
 export const RunEnded: Story = {
   args: {
     run: {

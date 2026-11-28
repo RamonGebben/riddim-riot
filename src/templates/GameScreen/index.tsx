@@ -17,6 +17,7 @@ import { LoadoutMenu, type LoadoutMenuProps } from './components/LoadoutMenu';
 import { Loadout, type LoadoutProps } from './components/Loadout';
 import { LockPage } from './components/LockPage';
 import { Overlay, type OverlayAction } from './components/Overlay';
+import { PadSettings, type PadSettingsProps } from './components/PadSettings';
 import { Powerups, type PowerupsProps } from './components/Powerups';
 import { Prompt } from './components/Prompt';
 import { RotateNotice } from './components/RotateNotice';
@@ -28,6 +29,10 @@ import type { LevelPhase, SongPart } from './types';
 
 export type { LevelPhase, SongPart, WeaponFace } from './types';
 export type { LoadoutProps, SlotProps } from './components/Loadout';
+export type {
+  PadBindingView,
+  PadSettingsProps,
+} from './components/PadSettings';
 export type {
   Choice,
   LoadoutMenuProps,
@@ -93,6 +98,8 @@ export interface GameScreenProps {
   soundBlocked: boolean;
   /** Walk the player through the controls while the circle waits: a first run. */
   tutorial?: boolean;
+  /** A controller is connected: the pause lists its buttons to change. */
+  controller?: PadSettingsProps | null;
   /** The element the game attaches its input and canvas to. */
   surfaceRef?: Ref<HTMLElement>;
   /** Quit: the pause's and the blocked sound's way out. */
@@ -186,6 +193,7 @@ export const GameScreen = ({
   menu = null,
   soundBlocked,
   tutorial = false,
+  controller = null,
   surfaceRef,
   onStop,
   onLeave,
@@ -369,6 +377,7 @@ export const GameScreen = ({
             },
             { label: 'Quit', onClick: onStop },
           ]}
+          footer={controller && <PadSettings {...controller} />}
         />
       )}
       {/* Hidden, not gone, under the menu: the board's form keeps its state. */}

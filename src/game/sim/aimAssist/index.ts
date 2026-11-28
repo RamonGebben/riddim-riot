@@ -5,6 +5,8 @@ import { enemyPosition, isSpawned, type Enemy } from '../enemy';
 export const AIM_ASSIST = {
   /** A thumb on a stick is a blunt pointer. */
   touch: 0.2,
+  /** A controller's stick: as blunt as a thumb on glass. */
+  pad: 0.2,
   /** A mouse is exact; this only forgives a near miss. */
   mouse: 0.1,
 };

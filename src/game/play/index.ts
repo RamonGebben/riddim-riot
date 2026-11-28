@@ -8,6 +8,8 @@ import {
   attachTouchControls,
   attachTrigger,
   attachWeaponKeys,
+  getPadHub,
+  padActionFor,
   type TriggerHandlers,
   type WeaponAction,
 } from '../input';
@@ -102,7 +104,7 @@ const KILL_SHAKE_PIXELS = 5;
 const DROP_SHAKE_PIXELS = 14;
 /** A dropped frame or a background tab shouldn't teleport the player. */
 const MAX_FRAME_SECONDS = 1 / 20;
-/** How far ahead of the player a touch stick's aim points. */
+/** How far ahead of the player a stick's aim points: touch or controller. */
 const STICK_AIM_PIXELS = 200;
 /** Keeps enemy spawns their own random stream, apart from the drums'. */
 const SPAWN_STREAM = 1;
@@ -174,9 +176,35 @@ export const startPlay = async ({
   const detachTrigger = attachTrigger(element, trigger);
   const detachWeaponKeys = attachWeaponKeys(element, onWeaponAction);
   const touch = attachTouchControls(element, { trigger });
+  let dashPressed = false;
+  const pad = getPadHub();
+  /** The button holding the trigger, so a rebind can't leave it stuck. */
+  let padFiring: number | null = null;
+  const offPad = pad.onButton(({ button, pressed }) => {
+    if (!pressed) {
+      if (button !== padFiring) return;
+      padFiring = null;
+      trigger.release();
+      return;
+    }
+    // Paused, the pad drives the menus instead (see the app's controller).
+    if (isPaused()) return;
+    const action = padActionFor(pad.bindings(), button);
+    if (action === 'fire') {
+      padFiring = button;
+      trigger.press();
+    } else if (action === 'next' || action === 'previous') {
+      onWeaponAction({ type: 'cycle', direction: action === 'next' ? 1 : -1 });
+    } else if (action === 'dash') {
+      dashPressed = true;
+    }
+  });
+  // The mouse or a finger takes aiming back from the right stick.
+  const onPointer = () => pad.dropAim();
+  element.addEventListener('pointermove', onPointer);
+  element.addEventListener('pointerdown', onPointer);
 
   let world = createWorld(level, rules, carry);
-  let dashPressed = false;
   let camera = world.player.position;
   /** What's on screen, for spawning where it can be seen. */
   let view: View = { center: camera, size: stage.view().size };
@@ -282,12 +310,19 @@ export const startPlay = async ({
             STEPS_PER_BEAT,
         )
       : 0;
-    const stickAim = touch.active() ? touch.aim() : null;
+    const padAim = pad.aim();
+    const stickAim = padAim ?? (touch.active() ? touch.aim() : null);
     const { zoom, size } = stage.view();
     const aimAt = stickAim
       ? add(world.player.position, scale(stickAim, STICK_AIM_PIXELS))
       : screenToWorld(scale(controls.pointer(), 1 / zoom), camera, size);
-    const move = touch.active() ? touch.move() : controls.move();
+    const padMove = pad.move();
+    const move =
+      padMove.x !== 0 || padMove.y !== 0
+        ? padMove
+        : touch.active()
+          ? touch.move()
+          : controls.move();
     const dash = controls.takeDash() || dashPressed;
     dashPressed = false;
     const dashedAt = world.dash.until;
@@ -297,7 +332,11 @@ export const startPlay = async ({
         move,
         aimAt,
         dash,
-        assist: stickAim ? AIM_ASSIST.touch : AIM_ASSIST.mouse,
+        assist: padAim
+          ? AIM_ASSIST.pad
+          : stickAim
+            ? AIM_ASSIST.touch
+            : AIM_ASSIST.mouse,
       },
       dt,
       now,
@@ -422,6 +461,9 @@ export const startPlay = async ({
     },
     detach: () => {
       unsubscribe.forEach(off => off());
+      offPad();
+      element.removeEventListener('pointermove', onPointer);
+      element.removeEventListener('pointerdown', onPointer);
       detachTrigger();
       detachWeaponKeys();
       touch.detach();

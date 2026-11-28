@@ -73,6 +73,17 @@ export {
 } from './rig';
 export { attachBackdrop } from './backdrop';
 export {
+  getPadHub,
+  PAD_ACTION_NAMES,
+  PAD_ACTIONS,
+  PAD_BUTTONS,
+  padActionFor,
+  padButtonName,
+  type PadAction,
+  type PadBindings,
+  type PadHub,
+} from './input';
+export {
   readFlashing,
   reducesFlashing,
   saveFlashing,

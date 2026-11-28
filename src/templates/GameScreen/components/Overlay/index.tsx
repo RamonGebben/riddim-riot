@@ -34,6 +34,8 @@ export interface OverlayProps {
   actions: Array<OverlayAction>;
   /** More under the note, like where the run puts you on the board. */
   children?: ReactNode;
+  /** Settings under the actions, like a controller's buttons on the pause. */
+  footer?: ReactNode;
   /**
    * Focus the first action on mount, for a panel the player opened. Not for
    * one that appears mid-fight: Space dashes, and would press it.
@@ -50,11 +52,12 @@ export const Overlay = ({
   note,
   actions,
   children,
+  footer,
   focusFirst = false,
 }: OverlayProps) => {
   return (
     <Backdrop>
-      <Panel aria-labelledby="overlay-heading">
+      <Panel role="dialog" aria-labelledby="overlay-heading">
         <Heading id="overlay-heading">{heading}</Heading>
         {badge && <Badge>{badge}</Badge>}
         {stats.length > 0 && (
@@ -85,6 +88,7 @@ export const Overlay = ({
             </Button>
           ))}
         </Actions>
+        {footer}
       </Panel>
     </Backdrop>
   );

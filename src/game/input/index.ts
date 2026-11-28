@@ -4,3 +4,6 @@ export * from './trigger';
 export * from './weaponKeys';
 export * from './stick';
 export * from './touch';
+export * from './gamepad';
+export * from './padBindings';
+export * from './padStick';

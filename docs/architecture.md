@@ -130,7 +130,9 @@ src/
                       survival, loot, combo, boss, world
     input/            keyboard/mouse: move vector, trigger, weapon keys;
                       touch: floating stick (turn inside the inner rim,
-                      move past it) and right-half fire
+                      move past it) and right-half fire; gamepad: one
+                      hub per page over the Gamepad SDK (sticks read per
+                      frame, presses as events), bindings kept on the device
     audio/            drums, music bus, arrangement, weapon/reload/impact
                       voices, gate, loudness measurement, heardTime
     render/           Pixi stage, views, camera, rave shader, pulses
