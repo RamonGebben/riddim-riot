@@ -16,6 +16,12 @@ const D_PAD: Partial<Record<number, PadDirection>> = {
   [PAD_BUTTONS.right]: 'right',
 };
 
+/** The buttons that walk the menus, whatever a fight has them do. */
+export const isMenuButton = (button: number) =>
+  button in D_PAD ||
+  button === PAD_BUTTONS.south ||
+  button === PAD_BUTTONS.east;
+
 /**
  * A controller walks every page's menus: the d-pad moves focus, A presses
  * and B backs out - unless a level is live, when the pad plays it. Shows

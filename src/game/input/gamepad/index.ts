@@ -72,7 +72,12 @@ const createPadHub = (): PadHub => {
   const changeListeners = new Set<() => void>();
   const buttonListeners = new Set<(press: PadButton) => void>();
   let bindings = readStored();
-  let axes: Array<number> = [];
+  /** Each pad's axes: two pads mustn't mix their sticks. */
+  const axesByPad = new Map<number, Array<number>>();
+  /** The pad whose sticks were last moved: the one being played. */
+  let activePad: number | null = null;
+  /** Buttons held, so an unplugged pad lets go of them. */
+  const held = new Map<number, Set<number>>();
   let aim: Vec | null = null;
   let captor: ((button: number) => void) | null = null;
   let fighting = false;
@@ -90,10 +95,19 @@ const createPadHub = (): PadHub => {
   };
 
   sdk.addEventListener('connect', ({ gamepad }) => seen(gamepad));
+  const emit = (press: PadButton) =>
+    buttonListeners.forEach(listener => listener(press));
   sdk.addEventListener('disconnect', ({ gamepad }) => {
     pads.delete(gamepad.index);
-    // An unplugged pad mustn't leave the player walking.
-    axes = [];
+    // An unplugged pad mustn't leave the player walking, aiming or firing.
+    axesByPad.delete(gamepad.index);
+    if (activePad === gamepad.index) {
+      activePad = null;
+      aim = null;
+    }
+    const down = held.get(gamepad.index);
+    held.delete(gamepad.index);
+    down?.forEach(button => emit({ button, pressed: false }));
     changed();
   });
   // A pad plugged in before the page loaded is only met by its presses.
@@ -101,23 +115,34 @@ const createPadHub = (): PadHub => {
     (pressed: boolean) =>
     ({ gamepad, buttonIndex }: { gamepad: Gamepad; buttonIndex: number }) => {
       seen(gamepad);
+      const down = held.get(gamepad.index) ?? new Set<number>();
+      held.set(gamepad.index, down);
+      if (pressed) down.add(buttonIndex);
+      else down.delete(buttonIndex);
       if (pressed && captor) {
         const take = captor;
         captor = null;
         take(buttonIndex);
         return;
       }
-      buttonListeners.forEach(listener =>
-        listener({ button: buttonIndex, pressed }),
-      );
+      emit({ button: buttonIndex, pressed });
     };
   sdk.addEventListener('buttonpress', press(true));
   sdk.addEventListener('buttonrelease', press(false));
   sdk.addEventListener('axischange', ({ gamepad, axisIndex, axisValue }) => {
     seen(gamepad);
-    axes = Object.assign([...axes], { [axisIndex]: axisValue });
+    const axes = Object.assign([...(axesByPad.get(gamepad.index) ?? [])], {
+      [axisIndex]: axisValue,
+    });
+    axesByPad.set(gamepad.index, axes);
+    const moved = readPadStick(axes[AXES.moveX] ?? 0, axes[AXES.moveY] ?? 0);
+    const aimed = padAim(axes[AXES.aimX] ?? 0, axes[AXES.aimY] ?? 0);
+    // A stick pushed past its dead zone takes over; another pad's drift doesn't.
+    const pushed = moved.x !== 0 || moved.y !== 0 || aimed !== null;
+    if (activePad === null || pushed) activePad = gamepad.index;
+    if (activePad !== gamepad.index) return;
     if (axisIndex !== AXES.aimX && axisIndex !== AXES.aimY) return;
-    aim = padAim(axes[AXES.aimX] ?? 0, axes[AXES.aimY] ?? 0) ?? aim;
+    aim = aimed ?? aim;
   });
 
   return {
@@ -141,10 +166,12 @@ const createPadHub = (): PadHub => {
     rebind: (action, button) =>
       setBindings(rebindPad(bindings, action, button)),
     resetBindings: () => setBindings(DEFAULT_PAD_BINDINGS),
-    move: () =>
-      pads.size > 0
+    move: () => {
+      const axes = activePad === null ? undefined : axesByPad.get(activePad);
+      return axes
         ? readPadStick(axes[AXES.moveX] ?? 0, axes[AXES.moveY] ?? 0)
-        : ZERO,
+        : ZERO;
+    },
     aim: () => aim,
     dropAim: () => {
       aim = null;

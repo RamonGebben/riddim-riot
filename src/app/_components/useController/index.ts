@@ -11,6 +11,7 @@ import {
 } from '~/game';
 import type { PadSettingsProps } from '~/templates/GameScreen';
 import { padBack } from '~/utils/padNavigation';
+import { isMenuButton } from '../PadMenus';
 
 const isAction = (action: string): action is PadAction =>
   (PAD_ACTIONS as Array<string>).includes(action);
@@ -69,6 +70,10 @@ export const useController = (state: ControllerState) => {
       if (now.fighting && !now.paused && !now.menuOpen) {
         if (action === 'pause') now.onPause();
         else if (action === 'bag') now.onOpenMenu();
+      } else if (isMenuButton(button)) {
+        // `PadMenus` has it: rebound onto A, B or the d-pad, Pause and the
+        // bag mustn't also resume or back out on top of the menu's press.
+        return;
       } else if (action === 'pause' && now.paused && !now.menuOpen) {
         now.onResume();
       } else if (action === 'bag' && now.menuOpen) {

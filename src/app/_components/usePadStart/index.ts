@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
-import { getPadHub, padButtonName, type PadHub } from '~/game';
+import { getPadHub, padButtonName, type PadAction, type PadHub } from '~/game';
 
 /** Has the page had a click, tap or key? Unknown (old browsers): assume so. */
 const activated = () => navigator.userActivation?.hasBeenActive ?? true;
 
 /** The start screen's list: the sticks, then the buttons as bound. */
 const controlsOf = (pad: PadHub) => {
-  const name = (action: Parameters<PadHub['rebind']>[0]) =>
-    padButtonName(pad.bindings()[action]);
+  const name = (action: PadAction) => padButtonName(pad.bindings()[action]);
   return [
     { keys: 'Left stick', does: 'move' },
     { keys: 'Right stick', does: 'aim' },
@@ -28,29 +27,32 @@ const controlsOf = (pad: PadHub) => {
  * browsers only start audio after a click, a tap or a key.
  */
 export const usePadStart = () => {
-  const [state, setState] = useState<{
-    controls: Array<{ keys: string; does: string }> | null;
-    needsPress: boolean;
-  }>({ controls: null, needsPress: false });
+  const [controls, setControls] = useState<Array<{
+    keys: string;
+    does: string;
+  }> | null>(null);
+  const [needsPress, setNeedsPress] = useState(false);
   useEffect(() => {
     const pad = getPadHub();
-    const sync = () =>
-      setState({
-        controls: pad.connected() ? controlsOf(pad) : null,
-        needsPress: pad.connected() && !activated(),
-      });
+    // A pad's presses don't activate the page, so only a pad coming or going
+    // (or its bindings changing) and a click or key need a look.
+    const syncPad = () => setControls(pad.connected() ? controlsOf(pad) : null);
+    // Booleans: setting the same one again doesn't re-render the App.
+    const syncPress = () => setNeedsPress(pad.connected() && !activated());
+    const sync = () => {
+      syncPad();
+      syncPress();
+    };
     sync();
     const offChange = pad.onChange(sync);
-    const offButton = pad.onButton(sync);
     // Listened after the press has counted (bubbling, not capture).
-    window.addEventListener('pointerup', sync);
-    window.addEventListener('keyup', sync);
+    window.addEventListener('pointerup', syncPress);
+    window.addEventListener('keyup', syncPress);
     return () => {
       offChange();
-      offButton();
-      window.removeEventListener('pointerup', sync);
-      window.removeEventListener('keyup', sync);
+      window.removeEventListener('pointerup', syncPress);
+      window.removeEventListener('keyup', syncPress);
     };
   }, []);
-  return state;
+  return { controls, needsPress };
 };

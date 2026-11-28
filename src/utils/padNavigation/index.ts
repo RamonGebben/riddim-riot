@@ -101,7 +101,12 @@ export const padNavigate = (direction: PadDirection) => {
 export const padConfirm = () => {
   const scope = topDialog();
   const active = document.activeElement;
-  if (active instanceof HTMLElement && scope.contains(active)) {
+  // Nothing focused is the body, which `contains` itself: focus instead.
+  if (
+    active instanceof HTMLElement &&
+    active !== document.body &&
+    scope.contains(active)
+  ) {
     active.click();
     return;
   }
