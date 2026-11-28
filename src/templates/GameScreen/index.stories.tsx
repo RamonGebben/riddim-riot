@@ -888,7 +888,7 @@ export const BonusHeartsAndBoss: Story = {
       status: 'playing',
       level: 5,
       levels: 5,
-      hp: 7,
+      hp: 8,
       maxHp: 5,
       kills: 140,
       score: 31_000,
@@ -908,7 +908,7 @@ export const BonusHeartsAndBoss: Story = {
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole('img', { name: 'Health 5 of 5, plus 2 bonus' }),
+      canvas.getByRole('img', { name: 'Health 5 of 5, plus 3 bonus' }),
     ).toBeVisible();
     await expect(
       canvas.getByRole('meter', { name: 'Boss health' }),
