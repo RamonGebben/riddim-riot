@@ -7,7 +7,11 @@ export const Hud = styled.header`
   inset-inline: 0;
   z-index: ${({ theme }) => theme.zIndex('sticky')};
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /*
+    The song track gives way first: bonus hearts widen the left column,
+    and the pause and bag buttons must stay on screen.
+  */
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
   align-items: start;
   gap: ${({ theme }) => theme.spacing('s')};
   padding: ${({ theme }) => theme.spacing('s')}

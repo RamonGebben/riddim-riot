@@ -1,4 +1,4 @@
-import { useEffect, type Ref } from 'react';
+import { Fragment, useEffect, type Ref } from 'react';
 import { TextLink } from '~/atoms/TextLink';
 import { Icon } from '~/atoms/Icon';
 import { Toggle } from '~/atoms/Toggle';
@@ -53,6 +53,16 @@ export interface StartScreenProps {
   account: StartAccount;
   /** What the dev console has rigged, e.g. "level 4 · god mode"; null if nothing. */
   rigged?: string | null;
+  /**
+   * A connected controller's controls, e.g. `{ keys: 'R2', does: 'fire' }`:
+   * shown in place of the keyboard's, and A presses Drop in. Null with none.
+   */
+  pad?: Array<{ keys: string; does: string }> | null;
+  /**
+   * The pad's press can't start the sound: the page needs a click, a tap
+   * or a key first.
+   */
+  padNeedsPress?: boolean;
   onStart: () => void;
   onFlashingReduced: (reduced: boolean) => void;
 }
@@ -81,6 +91,8 @@ export const StartScreen = ({
   highScoresHref,
   account,
   rigged = null,
+  pad = null,
+  padNeedsPress = false,
   onStart,
   onFlashingReduced,
 }: StartScreenProps) => {
@@ -121,6 +133,12 @@ export const StartScreen = ({
             {!isStarting && (
               <Shortcut>
                 or press <Key>Enter</Key>
+                {pad && (
+                  <>
+                    {' '}
+                    or <Key>A</Key>
+                  </>
+                )}
               </Shortcut>
             )}
             {/* Always there, so a screen reader hears each step arrive. */}
@@ -128,6 +146,12 @@ export const StartScreen = ({
               {isStarting && step ? STEP_LABELS[step] : ''}
             </Status>
           </StartRow>
+          {padNeedsPress && !isStarting && (
+            <Status>
+              Click or press any key once first: browsers only play sound after
+              that, and a controller's buttons don't count.
+            </Status>
+          )}
           <Options>
             <Toggle
               label="Reduce flashing"
@@ -182,7 +206,19 @@ export const StartScreen = ({
           </Group>
           <Group aria-labelledby="how-heading">
             <h2 id="how-heading">How to play</h2>
-            <Controls $pointer="mouse">
+            {pad && (
+              <Controls $pointer="pad">
+                {pad.map(({ keys, does }) => (
+                  <Fragment key={keys}>
+                    <dt>
+                      <Key as="span">{keys}</Key>
+                    </dt>
+                    <dd>{does}</dd>
+                  </Fragment>
+                ))}
+              </Controls>
+            )}
+            <Controls $pointer="mouse" $hidden={Boolean(pad)}>
               <dt>
                 <Key>WASD</Key>
               </dt>
@@ -204,7 +240,7 @@ export const StartScreen = ({
               </dt>
               <dd>loadout and loot</dd>
             </Controls>
-            <Controls $pointer="touch">
+            <Controls $pointer="touch" $hidden={Boolean(pad)}>
               <dt>
                 <Key as="span">Left thumb</Key>
               </dt>

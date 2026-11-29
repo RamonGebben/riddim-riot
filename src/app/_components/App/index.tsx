@@ -43,6 +43,8 @@ import type { PendingRun } from '~/utils/pendingRun';
 import { RunBoard } from '../RunBoard';
 import { SavePendingRun } from '../SavePendingRun';
 import { useAccount } from '../useAccount';
+import { useController } from '../useController';
+import { usePadStart } from '../usePadStart';
 import { useKeptLoadout, type KeptStatus } from '../useKeptLoadout';
 import { useRiotConsole } from '../useRiotConsole';
 
@@ -597,6 +599,16 @@ export const App = () => {
     };
   })();
 
+  const padStart = usePadStart();
+  const controller = useController({
+    fighting: fighting && !soundBlocked,
+    paused,
+    menuOpen: menu !== null,
+    onPause: pause,
+    onResume: resume,
+    onOpenMenu: openMenu,
+  });
+
   const handleNextLevel = () => {
     if (game.current) void play(game.current.nextRun(), { fresh: false });
   };
@@ -623,6 +635,7 @@ export const App = () => {
         onResume={resume}
         soundBlocked={soundBlocked}
         tutorial={!tutorialSeen && run.level === 1}
+        controller={controller}
         onRetrySound={() => game.current?.retrySound()}
         onRetry={() => play(nextRun(run.seed))}
         onNewRun={() => play(nextRun(randomSeed()))}
@@ -680,6 +693,8 @@ export const App = () => {
         highScoresHref={HIGH_SCORES_HREF}
         account={account}
         rigged={describeRig(staged.rig ?? {}) || null}
+        pad={padStart.controls}
+        padNeedsPress={padStart.needsPress}
         onStart={() => play(staged)}
       />
     </>

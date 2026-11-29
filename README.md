@@ -65,6 +65,21 @@ and locks the rotation; on other phones a notice asks you to turn them.
 | **Dash** button (bottom right)              | Dash                                               |
 | **Bag** button (top right)                  | Loadout menu: swap in loot from the bag            |
 
+A controller works once you press any button on it (browsers only show a
+pad after a press). The sticks are fixed; the buttons can be changed from
+the pause, under **Controller**, and are kept on the device.
+
+| Controller (standard layout)   | Action                                |
+| ------------------------------ | ------------------------------------- |
+| Left stick                     | Move (slowly near the centre)         |
+| Right stick                    | Aim; the aim holds when you let go    |
+| R2 (hold)                      | Fire                                  |
+| R1 / L1, D-pad right / left    | Next / previous weapon                |
+| L2                             | Dash                                  |
+| Start                          | Pause and resume                      |
+| Select                         | Loadout menu                          |
+| In a menu: D-pad, A / ✕, B / ○ | Move between buttons, press, back out |
+
 Switching tabs or turning the phone upright also pauses the game, and only
 **Resume** starts it again. From the pause, **Loadout and bag** (or B)
 opens the loadout menu, and closing it takes you back to the pause.

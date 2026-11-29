@@ -175,6 +175,9 @@ importers:
       '@pindakaasman/design-system':
         specifier: ^4.0.0
         version: 4.0.0(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@pindakaasman/gamepad-sdk':
+        specifier: 1.1.0
+        version: 1.1.0
       '@tanstack/react-query':
         specifier: ^5.108.0
         version: 5.108.0(@types/react@19.3.0)(react@19.3.1)
@@ -1248,6 +1251,10 @@ packages:
         optional: true
       eslint-plugin-storybook:
         optional: true
+
+  '@pindakaasman/gamepad-sdk@1.1.0':
+    resolution: {integrity: sha512-+GuTp67hWGjIpu0ITtrbUBwPL+o3/UzY+q6XhfW3uUbyFQ5ZBCj2CZu/V5Gwhhe2268RyjKf8t8I+d0wrk0pYg==}
+    engines: {node: '>=20'}
 
   '@pindakaasman/prettier-config@0.1.2':
     resolution: {integrity: sha512-LAxpX6d+Emo16k59fq6vLe2YfXEJJz+jL9KYxh1v6LpJmw9YlB55MhwTSLkBEYOSkEUiizh8o2Q0XMb+6QkrVQ==}
@@ -4199,6 +4206,8 @@ snapshots:
       - '@typescript/native'
       - supports-color
       - typescript
+
+  '@pindakaasman/gamepad-sdk@1.1.0': {}
 
   '@pindakaasman/prettier-config@0.1.2(prettier@3.10.1)':
     dependencies:

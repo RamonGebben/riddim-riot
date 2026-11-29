@@ -4,6 +4,7 @@ import { COLOR_MODE_META } from '@pindakaasman/design-system';
 import { Analytics } from '@vercel/analytics/next';
 import { StyledComponentsRegistry } from '~/providers/StyledComponentsRegistry';
 import { ThemeProvider } from '~/providers/ThemeProvider';
+import { PadMenus } from './_components/PadMenus';
 import { TrpcProvider } from '~/providers/TrpcProvider';
 import { siteUrl } from '~/utils/siteUrl';
 
@@ -56,7 +57,10 @@ const RootLayout = ({ children }: { children: ReactNode }) => {
       <body>
         <StyledComponentsRegistry>
           <TrpcProvider>
-            <ThemeProvider>{children}</ThemeProvider>
+            <ThemeProvider>
+              <PadMenus />
+              {children}
+            </ThemeProvider>
           </TrpcProvider>
         </StyledComponentsRegistry>
         <Analytics />

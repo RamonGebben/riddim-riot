@@ -99,6 +99,34 @@ export const ReduceFlashingWithTheKeyboard: Story = {
   },
 };
 
+const PAD_CONTROLS = [
+  { keys: 'Left stick', does: 'move' },
+  { keys: 'Right stick', does: 'aim' },
+  { keys: 'R2', does: 'hold to fire' },
+];
+
+export const WithAController: Story = {
+  args: { pad: PAD_CONTROLS },
+  play: async ({ canvas }) => {
+    const how = canvas.getByRole('region', { name: 'How to play' });
+    await expect(how).toHaveTextContent('R2hold to fire');
+    // In place of the keyboard's and the touch screen's.
+    await expect(canvas.getByText('WASD')).not.toBeVisible();
+    await expect(canvas.getByText(/^or press/)).toHaveTextContent(
+      'or press Enter or A',
+    );
+  },
+};
+
+export const ControllerBeforeAnyClick: Story = {
+  args: { pad: PAD_CONTROLS, padNeedsPress: true },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(/Click or press any key once first/),
+    ).toBeVisible();
+  },
+};
+
 export const WithABest: Story = {
   args: { best: 12_300 },
   play: async ({ canvas }) => {
