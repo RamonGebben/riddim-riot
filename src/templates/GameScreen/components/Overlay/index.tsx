@@ -34,6 +34,8 @@ export interface OverlayProps {
   actions: Array<OverlayAction>;
   /** More under the note, like where the run puts you on the board. */
   children?: ReactNode;
+  /** Quiet, under the actions, like the tip jar after a run. */
+  footer?: ReactNode;
   /**
    * Focus the first action on mount, for a panel the player opened. Not for
    * one that appears mid-fight: Space dashes, and would press it.
@@ -50,6 +52,7 @@ export const Overlay = ({
   note,
   actions,
   children,
+  footer,
   focusFirst = false,
 }: OverlayProps) => {
   return (
@@ -85,6 +88,7 @@ export const Overlay = ({
             </Button>
           ))}
         </Actions>
+        {footer}
       </Panel>
     </Backdrop>
   );

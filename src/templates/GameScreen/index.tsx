@@ -1,6 +1,7 @@
 import { useState, type ReactNode, type Ref } from 'react';
 import { formatNumber } from '~/utils/formatNumber';
 import { Icon } from '~/atoms/Icon';
+import { KofiLink } from '~/atoms/KofiLink';
 import { PAUSE_ICON } from '~/game/icons';
 import { levelClearBonus } from '~/game/sim';
 import { BagButton } from './components/BagButton';
@@ -403,6 +404,7 @@ export const GameScreen = ({
                   : []),
               ],
             )}
+            footer={<KofiLink />}
           >
             {board}
           </Overlay>
@@ -464,6 +466,7 @@ export const GameScreen = ({
                 },
               ],
             )}
+            footer={<KofiLink />}
           >
             {board}
           </Overlay>
