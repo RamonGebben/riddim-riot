@@ -9,6 +9,8 @@ quantized to the beat, so the way you fight writes the track.
 
 **[Play it at riddimriot.com](https://riddimriot.com)**
 
+Liked it? [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6T1M98RD)
+
 ![The Riddim Riot title glowing beside a dark arena, the player firing at enemies around the circle](public/og.png)
 
 ## The game

@@ -1,12 +1,14 @@
 import type { Ref } from 'react';
 import { formatNumber } from '~/utils/formatNumber';
 import { Button } from '~/atoms/Button';
+import { KofiLink } from '~/atoms/KofiLink';
 import { BoardTable, type BoardRow } from '~/organisms/BoardTable';
 import { PlayerCard, type PlayerCardProps } from '~/organisms/PlayerCard';
 import { Backdrop } from './components/Backdrop';
 import { BoardPanel } from './components/BoardPanel';
 import { Columns } from './components/Columns';
 import { Header } from './components/Header';
+import { HeaderActions } from './components/HeaderActions';
 import { HomeLink } from './components/HomeLink';
 import { Page } from './components/Page';
 import { Shade } from './components/Shade';
@@ -51,9 +53,12 @@ export const LeaderboardScreen = ({
             </HomeLink>
             <h1>High scores</h1>
           </Titles>
-          <Button as="a" href={playHref}>
-            Drop in
-          </Button>
+          <HeaderActions>
+            <KofiLink />
+            <Button as="a" href={playHref}>
+              Drop in
+            </Button>
+          </HeaderActions>
         </Header>
         <Columns>
           <BoardPanel aria-labelledby="board-heading">
